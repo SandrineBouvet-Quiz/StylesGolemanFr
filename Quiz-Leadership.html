@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Quel leader êtes-vous ?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- =====================================================================
+     PERSONNALISATION RAPIDE
+     Pour rebrander, modifier les variables ci-dessous OU éditer le
+     fichier Excel et relancer regenerer-quiz.py.
+     ===================================================================== -->
+<style>
+:root {
+    --primary: #1F2937;
+    --accent: #0F766E;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --muted: #6B7280;
+    --line: #E5E7EB;
+    --shadow: 0 4px 24px rgba(0,0,0,.06);
+    --radius: 14px;
+    --maxw: 760px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+    background: var(--bg);
+    color: var(--primary);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    min-height: 100vh;
+    padding: 32px 16px 64px;
+}
+
+.container { max-width: var(--maxw); margin: 0 auto; }
+
+.brand {
+    text-align: center;
+    margin-bottom: 24px;
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+.card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 36px 32px;
+}
+
+h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
+h2 { margin: 0 0 8px; font-size: 22px; font-weight: 600; }
+h3 { margin: 16px 0 8px; font-size: 16px; font-weight: 600; color: var(--primary); }
+.subtitle { color: var(--muted); margin: 0 0 24px; font-size: 15px; }
+
+.meta {
+    display: flex; gap: 24px; flex-wrap: wrap;
+    color: var(--muted); font-size: 14px;
+    margin: 16px 0 24px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+.meta b { color: var(--primary); font-weight: 600; }
+
+.btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .15s, transform .05s;
+    font-family: inherit;
+}
+.btn:hover:not(:disabled) { opacity: .9; }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.secondary { background: var(--card); color: var(--primary); border: 1px solid var(--line); }
+.btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+
+.progress {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 24px; color: var(--muted); font-size: 14px;
+}
+.progress-bar {
+    flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden;
+}
+.progress-fill {
+    height: 100%; background: var(--accent);
+    width: 0%; transition: width .3s ease;
+}
+
+.question-text {
+    font-size: 18px; font-weight: 600;
+    margin: 0 0 8px; line-height: 1.4;
+}
+.question-hint {
+    color: var(--muted); font-size: 14px; font-style: italic;
+    margin: 0 0 20px;
+}
+
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 18px 14px 50px;
+    cursor: pointer;
+    transition: all .15s;
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: left;
+    color: var(--primary);
+    font-family: inherit;
+    position: relative;
+    user-select: none;
+}
+.option::before {
+    content: '';
+    position: absolute;
+    left: 18px; top: 50%;
+    transform: translateY(-50%);
+    width: 20px; height: 20px;
+    border: 2px solid var(--line);
+    border-radius: 5px;
+    background: var(--card);
+    transition: all .15s;
+}
+.option.selected::before {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+.option.selected::after {
+    content: '';
+    position: absolute;
+    left: 24px; top: 50%;
+    transform: translateY(-65%) rotate(45deg);
+    width: 6px; height: 11px;
+    border-right: 2.5px solid #fff;
+    border-bottom: 2.5px solid #fff;
+}
+.option:hover { border-color: var(--accent); background: rgba(15,118,110,.04); }
+.option.selected {
+    border-color: var(--accent);
+    background: rgba(15,118,110,.06);
+}
+
+.selection-count {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: right;
+}
+
+/* Results screen */
+.result-hero {
+    text-align: center;
+    padding: 16px 0 20px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 24px;
+}
+.result-label {
+    color: var(--muted); font-size: 13px;
+    text-transform: uppercase; letter-spacing: .08em;
+    margin-bottom: 8px;
+}
+.result-headline {
+    font-size: 22px; font-weight: 700; color: var(--primary);
+    margin: 0 0 6px; line-height: 1.3;
+}
+.result-headline .pct { color: var(--accent); }
+.result-headline .name { color: var(--accent); }
+
+.chart { margin: 8px 0 24px; }
+.chart-row {
+    display: grid; grid-template-columns: 150px 1fr 56px;
+    align-items: center; gap: 12px;
+    margin-bottom: 10px; font-size: 14px;
+}
+.chart-row .label { font-weight: 500; }
+.chart-row .label .rank {
+    display: inline-block;
+    width: 22px; height: 22px;
+    line-height: 22px; text-align: center;
+    background: var(--line); border-radius: 50%;
+    font-size: 12px; font-weight: 700;
+    margin-right: 8px;
+    color: var(--muted);
+}
+.chart-row.top .label .rank { background: var(--accent); color: #fff; }
+.chart-bar {
+    height: 18px; background: var(--line); border-radius: 9px;
+    overflow: hidden;
+}
+.chart-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 9px;
+    transition: width .8s ease;
+    opacity: .85;
+}
+.chart-row.top .chart-fill { opacity: 1; }
+.chart-row .value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.profile-card {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin: 16px 0;
+}
+.profile-card.dominant {
+    border-left: 4px solid var(--accent);
+}
+.profile-card h3 { margin-top: 0; }
+.profile-card .desc { margin-bottom: 12px; }
+.profile-card dl { margin: 0; }
+.profile-card dt { font-weight: 600; color: var(--primary); margin-top: 12px; font-size: 14px; }
+.profile-card dd { margin: 4px 0 0; color: var(--primary); opacity: .85; font-size: 14px; }
+
+.footnote {
+    color: var(--muted); font-size: 13px; font-style: italic;
+    margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line);
+}
+
+.hidden { display: none !important; }
+
+@media (max-width: 600px) {
+    body { padding: 16px 8px 48px; }
+    .card { padding: 24px 18px; }
+    h1 { font-size: 24px; }
+    .result-headline { font-size: 18px; }
+    .chart-row { grid-template-columns: 110px 1fr 46px; gap: 8px; font-size: 13px; }
+}
+
+@media print {
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; padding: 0; }
+    .btn-row, .progress { display: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Emplacement logo (optionnel) :
+         <div class="brand"><img src="logo.png" alt="" style="height:40px"></div>
+    -->
+
+    <div class="card">
+
+        <!-- ÉCRAN ACCUEIL -->
+        <section id="screen-cover">
+            <h1 id="title">Quel leader êtes-vous ?</h1>
+            <p class="subtitle" id="subtitle">Test des 6 styles de leadership (modèle Goleman) — version multi-choix</p>
+            <p id="intro">Ce test vous propose 6 mises en situation de management. Pour chacune, vous pouvez sélectionner plusieurs réponses : toutes celles qui correspondent à votre manière spontanée d'agir (et non ce que vous pensez devoir faire). Plus vous cochez d'options pertinentes, plus le résultat sera nuancé. Il n'y a pas de bonne ou de mauvaise réponse : chaque style a ses forces et ses limites.</p>
+            <div class="meta">
+                <span><b id="meta-q">6 questions</b></span>
+                <span>Durée : <b id="meta-t">3 à 5 minutes</b></span>
+                <span><b>Choix multiple</b> par question</span>
+            </div>
+            <div class="btn-row">
+                <button class="btn" onclick="startQuiz()">Commencer le test</button>
+            </div>
+        </section>
+
+        <!-- ÉCRAN QUESTIONS -->
+        <section id="screen-quiz" class="hidden">
+            <div class="progress">
+                <span id="progress-text">Question 1 / 6</span>
+                <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+            </div>
+            <p class="question-text" id="question-text"></p>
+            <p class="question-hint">Cochez toutes les options qui correspondent à votre manière spontanée d'agir.</p>
+            <div class="options" id="options"></div>
+            <div class="selection-count" id="selection-count">0 sélection</div>
+            <div class="btn-row">
+                <button class="btn secondary" id="btn-prev" onclick="prevQuestion()">Précédent</button>
+                <button class="btn" id="btn-next" onclick="nextQuestion()" disabled>Suivant</button>
+            </div>
+        </section>
+
+        <!-- ÉCRAN RÉSULTATS -->
+        <section id="screen-results" class="hidden">
+            <div class="result-hero">
+                <div class="result-label">Votre profil de leadership</div>
+                <div class="result-headline" id="result-headline"></div>
+            </div>
+
+            <h3>Classement complet de vos préférences</h3>
+            <div class="chart" id="chart"></div>
+
+            <div id="profiles-detail"></div>
+
+            <p class="footnote" id="conclusion-text">Ce test n'est pas un diagnostic figé : c'est un miroir de vos préférences actuelles. Un leader mature sait mobiliser plusieurs styles selon les situations.</p>
+            <p class="footnote" id="auteur-text">Test inspiré du modèle des 6 styles de leadership de Daniel Goleman.</p>
+
+            <div class="btn-row">
+                <button class="btn" onclick="restart()">Refaire le test</button>
+                <button class="btn secondary" onclick="window.print()">Imprimer / PDF</button>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<script>
+// =====================================================================
+// Données du quiz (générées depuis l'Excel)
+// =====================================================================
+const DATA = {"titre": "Quel leader êtes-vous ?", "sousTitre": "Test des 6 styles de leadership (modèle Goleman) — version multi-choix", "intro": "Ce test vous propose 6 mises en situation de management. Pour chacune, vous pouvez sélectionner plusieurs réponses : toutes celles qui correspondent à votre manière spontanée d'agir (et non ce que vous pensez devoir faire). Plus vous cochez d'options pertinentes, plus le résultat sera nuancé. Il n'y a pas de bonne ou de mauvaise réponse : chaque style a ses forces et ses limites.", "duree": "3 à 5 minutes", "nbQ": "6 questions", "conclusion": "Ce test n'est pas un diagnostic figé : c'est un miroir de vos préférences actuelles. Un leader mature sait mobiliser plusieurs styles selon les situations.", "auteur": "Test inspiré du modèle des 6 styles de leadership de Daniel Goleman.", "questions": [{"id": 1, "question": "Vous lancez un nouveau projet stratégique avec votre équipe. Comment donnez-vous le coup d'envoi ?", "options": [{"text": "Vous posez d'entrée le périmètre, les règles du jeu et les jalons, sans débat.", "style": "DIR"}, {"text": "Vous prenez en charge les premières livraisons vous-même pour donner le tempo.", "style": "CHF"}, {"text": "Vous commencez par poser le sens : où on va, pourquoi, en quoi c'est important.", "style": "VIS"}, {"text": "Vous réunissez l'équipe autour d'un moment convivial pour souder le groupe avant de démarrer.", "style": "COL"}, {"text": "Vous animez un atelier de co-construction du périmètre et du plan avec toute l'équipe.", "style": "PAR"}, {"text": "Vous identifiez les compétences à développer dans le projet et attribuez les rôles en conséquence.", "style": "COA"}]}, {"id": 2, "question": "Un membre de votre équipe sous-performe depuis trois mois. Comment réagissez-vous ?", "options": [{"text": "Vous fixez des objectifs précis et un délai court, avec des conséquences claires en cas de non-atteinte.", "style": "DIR"}, {"text": "Vous lui montrez le niveau attendu en reprenant un dossier que vous menez vous-même.", "style": "CHF"}, {"text": "Vous lui rappelez le sens de sa contribution et l'enjeu collectif derrière son rôle.", "style": "VIS"}, {"text": "Vous commencez par un entretien centré sur la personne : que se passe-t-il, comment va-t-elle ?", "style": "COL"}, {"text": "Vous ouvrez la discussion en équipe pour redistribuer la charge et trouver une solution collective.", "style": "PAR"}, {"text": "Vous lui proposez un plan de développement personnalisé sur trois mois avec des points hebdomadaires.", "style": "COA"}]}, {"id": 3, "question": "L'organisation traverse une période d'incertitude (réorganisation, marché tendu). Quelle est votre posture ?", "options": [{"text": "Vous rassurez par les règles du jeu : qui fait quoi, quand, comment.", "style": "DIR"}, {"text": "Vous maintenez un niveau d'exigence intact — pas question de relâcher.", "style": "CHF"}, {"text": "Vous reposez le cap : voilà notre étoile polaire, voilà comment on l'atteint.", "style": "VIS"}, {"text": "Vous prenez le temps d'échanger en 1:1 avec chacun pour prendre le pouls.", "style": "COL"}, {"text": "Vous organisez un séminaire d'équipe pour partager les inquiétudes et co-construire la suite.", "style": "PAR"}, {"text": "Vous accompagnez chacun individuellement à projeter sa propre trajectoire dans le nouveau contexte.", "style": "COA"}]}, {"id": 4, "question": "Un collaborateur très compétent commence à se désengager. Comment l'abordez-vous ?", "options": [{"text": "Vous lui rappelez ses obligations et le cadre, fermement.", "style": "DIR"}, {"text": "Vous lui confiez un dossier exigeant pour qu'il retrouve le défi.", "style": "CHF"}, {"text": "Vous lui rappelez l'impact unique de sa contribution sur la mission.", "style": "VIS"}, {"text": "Vous prenez un café avec lui pour comprendre ce qui se passe sur le plan personnel.", "style": "COL"}, {"text": "Vous lui demandez ce qu'il aimerait faire évoluer dans son rôle et son périmètre.", "style": "PAR"}, {"text": "Vous travaillez avec lui sur ses aspirations à 2-3 ans et son plan de développement.", "style": "COA"}]}, {"id": 5, "question": "Vous animez la réunion d'équipe hebdomadaire. À quoi ressemble-t-elle ?", "options": [{"text": "Ordre du jour cadré, time-boxing strict, décisions actées en sortie.", "style": "DIR"}, {"text": "Vous intervenez beaucoup, vous poussez le rythme et vous challengez les contributions.", "style": "CHF"}, {"text": "Vous commencez par rappeler le cap et vous reliez chaque sujet à la vision.", "style": "VIS"}, {"text": "Vous ouvrez par un tour de table « comment ça va » avant d'attaquer le fond.", "style": "COL"}, {"text": "Vous faites émerger les sujets de l'équipe et vous animez la discussion sans imposer.", "style": "PAR"}, {"text": "Vous utilisez la réunion pour faire monter en compétences (rotation d'animation, retours croisés).", "style": "COA"}]}, {"id": 6, "question": "Vous devez communiquer une mauvaise nouvelle à l'équipe. Comment le faites-vous ?", "options": [{"text": "Vous énoncez les faits, le cadre et les conséquences, sans pathos.", "style": "DIR"}, {"text": "Vous montrez l'exemple : vous encaissez et vous repartez de l'avant immédiatement.", "style": "CHF"}, {"text": "Vous replacez la mauvaise nouvelle dans une perspective plus large : voilà ce que ça change pour notre cap.", "style": "VIS"}, {"text": "Vous prenez le temps d'être présent à l'émotion et vous accueillez les réactions.", "style": "COL"}, {"text": "Vous ouvrez le débat sur la suite : comment on rebondit ensemble.", "style": "PAR"}, {"text": "Vous accompagnez individuellement ceux qui en ont besoin pour digérer et avancer.", "style": "COA"}]}], "profils": {"DIR": {"code": "DIR", "nom": "Le leader Directif", "devise": "« Faites ce que je dis. »", "description": "Le leader directif fixe un cadre précis et impose des décisions claires. Il décide vite, communique sans détour, exige l'exécution. Sa force est la clarté et la maîtrise du temps.", "quand_efficace": "Situations de crise, urgences réelles, contextes où la décision rapide prime, équipes à recadrer ou à reconvertir, problèmes simples nécessitant une action immédiate.", "risques": "Démotivation, perte d'autonomie et d'initiative, dépendance, climat de peur, fuite des talents, étouffement de l'intelligence collective.", "questions_dev": "Quelles décisions puis-je déléguer ? Comment ouvrir des espaces d'expression sans perdre en clarté ? Quand est-ce que mon directif protège, et quand est-ce qu'il brime ?"}, "CHF": {"code": "CHF", "nom": "Le Chef de file", "devise": "« Faites comme moi, maintenant. »", "description": "Le chef de file montre par l'exemple et tire le niveau vers le haut. Il incarne l'exigence personnelle et la performance. Sa force est l'excellence technique et le rythme qu'il imprime.", "quand_efficace": "Équipes de haut niveau autonomes, contextes où la vitesse et l'excellence priment, moments de mobilisation courte sur un défi exigeant.", "risques": "Épuisement de l'équipe, sentiment d'insuffisance chez les autres, désengagement des moins expérimentés, centralisation involontaire de l'expertise, manque de transmission.", "questions_dev": "Mon exigence est-elle stimulante ou écrasante ? Suis-je un goulot d'étranglement ? Comment laisser de la place aux autres pour briller ?"}, "VIS": {"code": "VIS", "nom": "Le leader Visionnaire", "devise": "« Venez avec moi. »", "description": "Le leader visionnaire donne du sens et trace la direction. Il mobilise par la conviction et clarifie le « pourquoi » avant le « comment ». Sa force est sa capacité à embarquer durablement.", "quand_efficace": "Changement de direction, lancement de projets ambitieux, besoin de mobilisation collective, sortie de crise, transformations profondes.", "risques": "Décrochage du terrain, vision déconnectée du concret, discours qui ne tient pas dans la durée si non incarné par les actes, fatigue des équipes face aux grands récits.", "questions_dev": "Ma vision se traduit-elle en actes visibles ? Suis-je connecté au terrain ? Comment équilibrer le sens et l'opérationnel ?"}, "COL": {"code": "COL", "nom": "Le leader Collaboratif", "devise": "« Les gens d'abord. »", "description": "Le leader collaboratif tisse les liens et prend soin de la cohésion. Il écoute, reconnaît, fait confiance. Sa force est la qualité relationnelle et le climat de l'équipe.", "quand_efficace": "Équipes en tension, besoin de reconstruire la confiance, intégration de nouveaux membres, sortie d'un conflit, périodes de stress collectif.", "risques": "Évitement des conversations difficiles, tolérance à la sous-performance, primauté du consensus relationnel sur l'exigence, fuite face à la responsabilité de trancher.", "questions_dev": "Quelle conversation difficile suis-je en train d'éviter ? La bienveillance peut-elle aussi exiger ? Suis-je clair sur ce que je n'accepte pas ?"}, "PAR": {"code": "PAR", "nom": "Le leader Participatif", "devise": "« Qu'en pensez-vous ? »", "description": "Le leader participatif fait émerger les décisions du collectif. Il consulte, fait débattre, co-construit. Sa force est la qualité d'engagement qu'il génère.", "quand_efficace": "Équipes compétentes et matures, sujets complexes nécessitant l'intelligence collective, besoin d'engagement durable et d'appropriation par les acteurs.", "risques": "Lenteur de décision, recherche de consensus excessive, indécision en situation de crise, dilution de la responsabilité, fatigue de la consultation.", "questions_dev": "Quand est-ce qu'il faut juste trancher ? Mes consultations sont-elles vraies ou cosmétiques ? Suis-je à l'aise pour assumer une décision impopulaire ?"}, "COA": {"code": "COA", "nom": "Le leader Coach", "devise": "« Essayez ceci. »", "description": "Le leader coach développe les autres. Il fait grandir, donne du feedback, ouvre des espaces d'apprentissage. Sa force est l'impact long terme sur la maturité de l'équipe.", "quand_efficace": "Collaborateurs en développement, contextes de transformation des compétences, équipes durables, préparation de la relève, professionnalisation.", "risques": "Investissement temps important, peu adapté aux urgences, risque de basculer dans le sur-accompagnement, attendre trop des collaborateurs en termes de réflexivité.", "questions_dev": "À quel moment je coache, à quel moment je décide ? Mon coaching est-il calibré au niveau de la personne ? Comment je sais que mon accompagnement porte ses fruits ?"}}, "stylesOrder": ["DIR", "CHF", "VIS", "COL", "PAR", "COA"]};
+
+// =====================================================================
+// État
+// =====================================================================
+let currentQ = 0;
+let answers = [];           // index = numéro Q, valeur = Set des codes style sélectionnés
+let shuffledOptions = [];
+
+function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function startQuiz() {
+    currentQ = 0;
+    answers = DATA.questions.map(() => new Set());
+    shuffledOptions = DATA.questions.map(q => shuffle(q.options));
+    document.getElementById('screen-cover').classList.add('hidden');
+    document.getElementById('screen-quiz').classList.remove('hidden');
+    renderQuestion();
+}
+
+function renderQuestion() {
+    const q = DATA.questions[currentQ];
+    const total = DATA.questions.length;
+    document.getElementById('progress-text').textContent = `Question ${currentQ + 1} / ${total}`;
+    document.getElementById('progress-fill').style.width = `${((currentQ + 1) / total) * 100}%`;
+    document.getElementById('question-text').textContent = q.question;
+
+    const optsContainer = document.getElementById('options');
+    optsContainer.innerHTML = '';
+    const selected = answers[currentQ];
+    shuffledOptions[currentQ].forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.textContent = opt.text;
+        if (selected.has(opt.style)) btn.classList.add('selected');
+        btn.onclick = () => toggleOption(opt.style);
+        optsContainer.appendChild(btn);
+    });
+
+    updateSelectionUI();
+
+    document.getElementById('btn-prev').disabled = (currentQ === 0);
+    document.getElementById('btn-next').textContent =
+        (currentQ === DATA.questions.length - 1) ? 'Voir mes résultats' : 'Suivant';
+}
+
+function toggleOption(styleCode) {
+    const set = answers[currentQ];
+    if (set.has(styleCode)) set.delete(styleCode);
+    else set.add(styleCode);
+    renderQuestion();
+}
+
+function updateSelectionUI() {
+    const n = answers[currentQ].size;
+    const sc = document.getElementById('selection-count');
+    sc.textContent = `${n} sélection${n > 1 ? 's' : ''}`;
+    document.getElementById('btn-next').disabled = (n === 0);
+}
+
+function prevQuestion() {
+    if (currentQ > 0) {
+        currentQ--;
+        renderQuestion();
+    }
+}
+
+function nextQuestion() {
+    if (answers[currentQ].size === 0) return;
+    if (currentQ < DATA.questions.length - 1) {
+        currentQ++;
+        renderQuestion();
+    } else {
+        showResults();
+    }
+}
+
+function computeScores() {
+    const counts = {};
+    DATA.stylesOrder.forEach(s => counts[s] = 0);
+    let total = 0;
+    answers.forEach(set => {
+        set.forEach(style => {
+            counts[style]++;
+            total++;
+        });
+    });
+    // Pourcentages avec arrondi qui somme à 100 (méthode du plus grand reste)
+    const raw = DATA.stylesOrder.map(s => ({code: s, count: counts[s], pctRaw: (counts[s] / total) * 100}));
+    const floored = raw.map(r => ({...r, pct: Math.floor(r.pctRaw), rest: r.pctRaw - Math.floor(r.pctRaw)}));
+    let sumF = floored.reduce((acc, r) => acc + r.pct, 0);
+    let toAdd = 100 - sumF;
+    const sortedByRest = [...floored].sort((a, b) => b.rest - a.rest);
+    for (let i = 0; i < toAdd && i < sortedByRest.length; i++) sortedByRest[i].pct++;
+    return {counts, total, results: floored};
+}
+
+function showResults() {
+    document.getElementById('screen-quiz').classList.add('hidden');
+    document.getElementById('screen-results').classList.remove('hidden');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+
+    const {counts, total, results} = computeScores();
+    const ranked = [...results].sort((a, b) => b.pct - a.pct);
+
+    // Headline : top profil avec %
+    const top = ranked[0];
+    const topProfil = DATA.profils[top.code];
+    const topName = topProfil.nom.replace(/^Le leader\s+|^Le\s+/i, '');
+    document.getElementById('result-headline').innerHTML =
+        `Vous êtes <span class="pct">${top.pct} %</span> <span class="name">${topName}</span>`;
+
+    // Graphique en pourcentages
+    const chart = document.getElementById('chart');
+    chart.innerHTML = '';
+    ranked.forEach((r, idx) => {
+        const profil = DATA.profils[r.code];
+        const labelName = profil.nom.replace(/^Le leader\s+|^Le\s+/i, '');
+        const row = document.createElement('div');
+        row.className = 'chart-row' + (idx === 0 ? ' top' : '');
+        row.innerHTML = `
+            <div class="label"><span class="rank">${idx + 1}</span>${labelName}</div>
+            <div class="chart-bar"><div class="chart-fill" style="width:${r.pct}%"></div></div>
+            <div class="value">${r.pct} %</div>
+        `;
+        chart.appendChild(row);
+    });
+
+    // Détail des 3 premiers profils (uniquement ceux avec pct > 0)
+    const detail = document.getElementById('profiles-detail');
+    detail.innerHTML = '';
+    ranked.slice(0, 3).forEach((r, idx) => {
+        if (r.pct === 0) return;
+        const profil = DATA.profils[r.code];
+        const card = document.createElement('div');
+        card.className = 'profile-card' + (idx === 0 ? ' dominant' : '');
+        const positions = ['Style dominant', 'Style secondaire', 'Style tertiaire'];
+        card.innerHTML = `
+            <h3>${positions[idx]} — ${profil.nom} <span style="color:var(--muted);font-weight:400">· ${r.pct} %</span></h3>
+            <p class="desc">${profil.description}</p>
+            <dl>
+                <dt>Quand est-il efficace ?</dt><dd>${profil.quand_efficace}</dd>
+                <dt>Risques en excès</dt><dd>${profil.risques}</dd>
+                <dt>Questions de développement</dt><dd>${profil.questions_dev}</dd>
+            </dl>
+        `;
+        detail.appendChild(card);
+    });
+}
+
+function restart() {
+    document.getElementById('screen-results').classList.add('hidden');
+    document.getElementById('screen-cover').classList.remove('hidden');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+
+</body>
+</html>
